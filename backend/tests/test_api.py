@@ -176,12 +176,12 @@ async def test_networking_scans():
         assert scan_resp.status_code == 200
         data = scan_resp.json()
         assert data["success"] is True
-        assert data["points_awarded"] == 10
-        assert data["current_points"] == 10
+        assert data["points_awarded"] == 5
+        assert data["current_points"] == 5
 
-        # Symmetrical points verify: User B should now have 10 points too
+        # Symmetrical points verify: User B should now have 5 points too
         me_b = await ac.get("/api/auth/me", headers=b_headers)
-        assert me_b.json()["points"] == 10
+        assert me_b.json()["points"] == 5
 
         # Duplicate networking scan should fail
         dup_resp = await ac.post("/api/scan", json={"qr_data": f"inova:user:{b_id}"}, headers=a_headers)
@@ -232,3 +232,52 @@ async def test_admin_manual_credit():
         }, headers=admin_headers)
         assert credit_resp.status_code == 200
         assert credit_resp.json()["current_points"] == 15
+
+@pytest.mark.anyio
+async def test_desafio_especial():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        # Register participant
+        reg_resp = await ac.post("/api/auth/register", json={
+            "name": "Pedro",
+            "email": "pedro@example.com",
+            "password": "password"
+        })
+        pedro_headers = {"Authorization": f"Bearer {reg_resp.json()['access_token']}"}
+        
+        # Admin login
+        admin_login = await ac.post("/api/auth/login", json={
+            "email": "admin@inova.com",
+            "password": "admininova2026"
+        })
+        admin_headers = {"Authorization": f"Bearer {admin_login.json()['access_token']}"}
+        
+        # Submit challenge response
+        submit_resp = await ac.post("/api/scan/desafio", json={"answer": "Minha ideia inovadora para a Expofeira"}, headers=pedro_headers)
+        assert submit_resp.status_code == 200
+        data = submit_resp.json()
+        assert data["answer"] == "Minha ideia inovadora para a Expofeira"
+        assert data["extra_points_awarded"] is False
+        
+        # Verify points: Pedro should now have 30 points
+        me_resp = await ac.get("/api/auth/me", headers=pedro_headers)
+        assert me_resp.json()["points"] == 30
+        
+        # Duplicate submit should fail
+        dup_resp = await ac.post("/api/scan/desafio", json={"answer": "Outra ideia"}, headers=pedro_headers)
+        assert dup_resp.status_code == 400
+        
+        # List challenges as Admin
+        list_resp = await ac.get("/api/admin/desafios", headers=admin_headers)
+        assert list_resp.status_code == 200
+        desafios = list_resp.json()
+        assert len(desafios) > 0
+        desafio_id = desafios[0]["id"]
+        
+        # Award creative bonus (+30 pts)
+        bonus_resp = await ac.post(f"/api/admin/desafios/{desafio_id}/creative-bonus", headers=admin_headers)
+        assert bonus_resp.status_code == 200
+        assert bonus_resp.json()["current_points"] == 60
+        
+        # Verify Pedro profile points
+        me_resp = await ac.get("/api/auth/me", headers=pedro_headers)
+        assert me_resp.json()["points"] == 60

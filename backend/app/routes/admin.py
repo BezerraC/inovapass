@@ -1,12 +1,13 @@
 from fastapi import APIRouter, HTTPException, Depends, status
-from bson import ObjectId
 from datetime import datetime, timedelta
 from typing import List
-
-from app.database import users_collection, scans_collection, bonus_codes_collection
-from app.models import ManualCreditRequest, MilestoneRedeemRequest, UserAdminResponse, serialize_doc, serialize_list
+from app.database import users_collection, scans_collection, bonus_codes_collection, desafios_collection
+from app.models import ManualCreditRequest, MilestoneRedeemRequest, UserAdminResponse, serialize_doc, serialize_list, DesafioResponse
 from app.auth import get_current_admin, get_current_staff_or_admin
 from app.routes.scans import recalculate_user_score_and_level
+
+# Need ObjectId for mongo queries
+from bson import ObjectId
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -107,3 +108,56 @@ async def create_bonus_code(
         "points": points,
         "expires_at": new_bonus["expires_at"].isoformat() + "Z"
     }
+
+@router.get("/desafios", response_model=List[DesafioResponse])
+async def get_all_desafios(current_user: dict = Depends(get_current_staff_or_admin)):
+    cursor = desafios_collection.find()
+    desafios = await cursor.to_list(length=500)
+    return serialize_list(desafios)
+
+@router.post("/desafios/{desafio_id}/creative-bonus")
+async def award_creative_bonus(desafio_id: str, current_user: dict = Depends(get_current_staff_or_admin)):
+    try:
+        desafio = await desafios_collection.find_one({"_id": ObjectId(desafio_id)})
+        if not desafio:
+            raise HTTPException(status_code=404, detail="Desafio não encontrado")
+    except Exception:
+        raise HTTPException(status_code=400, detail="Formato de ID inválido")
+        
+    if desafio.get("extra_points_awarded"):
+        raise HTTPException(status_code=400, detail="Pontos extras por criatividade já foram concedidos para este participante")
+        
+    user_id_str = desafio["user_id"]
+    
+    # Save manual/desafio_criativo credit record
+    await scans_collection.insert_one({
+        "user_id": user_id_str,
+        "type": "desafio_criativo",
+        "target_id": "desafio_criativo",
+        "target_name": "Desafio Especial: Resposta Criativa (+30 pts)",
+        "points_awarded": 30,
+        "scanned_at": datetime.utcnow()
+    })
+    
+    # Update desafio status
+    await desafios_collection.update_one(
+        {"_id": ObjectId(desafio_id)},
+        {
+            "$set": {
+                "extra_points_awarded": True,
+                "extra_points_awarded_at": datetime.utcnow(),
+                "extra_points_awarded_by": current_user["email"]
+            }
+        }
+    )
+    
+    # Recalculate score and level
+    total_pts, new_lvl = await recalculate_user_score_and_level(user_id_str)
+    
+    return {
+        "success": True,
+        "message": f"Successfully credited 30 points for creative response to user.",
+        "current_points": total_pts,
+        "level": new_lvl
+    }
+

@@ -3,22 +3,127 @@ from bson import ObjectId
 from datetime import datetime, time
 import jwt
 
-from app.database import users_collection, activities_collection, scans_collection, bonus_codes_collection
-from app.models import ScanRequest, ScanResponse, BonusCodeClaimRequest, serialize_doc
+from app.database import users_collection, activities_collection, scans_collection, bonus_codes_collection, desafios_collection
+from app.models import ScanRequest, ScanResponse, BonusCodeClaimRequest, serialize_doc, DesafioSubmitRequest, DesafioResponse
 from app.auth import get_current_user, SECRET_KEY, ALGORITHM
 
 router = APIRouter(prefix="/scan", tags=["scan"])
 
 async def recalculate_user_score_and_level(user_id: str) -> tuple:
-    # Sum all points awarded in scans for this user
-    pipeline = [
-        {"$match": {"user_id": user_id}},
-        {"$group": {"_id": None, "total": {"$sum": "$points_awarded"}}}
-    ]
-    cursor = scans_collection.aggregate(pipeline)
-    results = await cursor.to_list(length=1)
-    total_points = results[0]["total"] if results else 0
+    # Find all scans for this user
+    cursor = scans_collection.find({"user_id": user_id})
+    scans = await cursor.to_list(length=1000)
     
+    total_points = 0
+    
+    # Group scans by type
+    activity_scans = []
+    networking_scans = []
+    bonus_scans = []
+    manual_scans = []
+    desafio_scans = []
+    
+    for scan in scans:
+        stype = scan.get("type")
+        if stype == "activity":
+            activity_scans.append(scan)
+        elif stype == "networking":
+            networking_scans.append(scan)
+        elif stype == "bonus":
+            bonus_scans.append(scan)
+        elif stype == "manual":
+            manual_scans.append(scan)
+        elif stype in ("desafio_final", "desafio_criativo"):
+            desafio_scans.append(scan)
+            
+    # 1. Activities calculations
+    unique_activity_ids = set()
+    activities_by_day = {} # day_string -> list of activity docs
+    
+    # Fetch activity details to know their day and title
+    activity_ids_to_fetch = []
+    for scan in activity_scans:
+        t_id = scan.get("target_id")
+        try:
+            activity_ids_to_fetch.append(ObjectId(t_id))
+        except Exception:
+            pass
+            
+    db_activities = {}
+    if activity_ids_to_fetch:
+        act_cursor = activities_collection.find({"_id": {"$in": activity_ids_to_fetch}})
+        act_list = await act_cursor.to_list(length=100)
+        db_activities = {str(act["_id"]): act for act in act_list}
+        
+    has_mentoria_pitch_bonus = False
+    
+    for scan in activity_scans:
+        act_id = scan.get("target_id")
+        if act_id in unique_activity_ids:
+            continue
+        unique_activity_ids.add(act_id)
+        
+        # Base activity point: 10 pts
+        total_points += 10
+        
+        # Get activity info from DB to find the day and title
+        act_info = db_activities.get(act_id)
+        if act_info:
+            day = act_info.get("day", "")
+            if day:
+                if day not in activities_by_day:
+                    activities_by_day[day] = []
+                activities_by_day[day].append(act_info)
+            
+            title = act_info.get("title", "")
+            # Check for "Mentoria de Pitch" bonus (+20 pts)
+            if "mentoria de pitch" in title.lower():
+                has_mentoria_pitch_bonus = True
+                
+    # Apply daily activity count bonuses
+    # - Participar de 2 atividades no mesmo dia | +10 pts
+    # - Participar de 3 ou mais atividades | +20 pts (non-cumulative)
+    for day, day_acts in activities_by_day.items():
+        count = len(day_acts)
+        if count == 2:
+            total_points += 10
+        elif count >= 3:
+            total_points += 20
+            
+    # Apply Mentoria de Pitch bonus
+    if has_mentoria_pitch_bonus:
+        total_points += 20
+        
+    # 2. Networking points
+    # Each networking connection awards 5 points. Max 5 connections per day can earn points.
+    networking_by_day = {}
+    for scan in networking_scans:
+        scanned_at = scan.get("scanned_at")
+        if not scanned_at:
+            scanned_at = datetime.utcnow()
+        day_str = scanned_at.strftime("%Y-%m-%d")
+        if day_str not in networking_by_day:
+            networking_by_day[day_str] = []
+        networking_by_day[day_str].append(scan)
+        
+    for day_str, day_scans in networking_by_day.items():
+        # Sort by scanned_at to reward first 5
+        day_scans.sort(key=lambda s: s.get("scanned_at", datetime.min))
+        rewarded_scans = day_scans[:5]
+        total_points += len(rewarded_scans) * 5
+        
+    # 3. Bonus Codes points
+    for scan in bonus_scans:
+        total_points += scan.get("points_awarded", 0)
+        
+    # 4. Manual credit points
+    for scan in manual_scans:
+        total_points += scan.get("points_awarded", 0)
+        
+    # 5. Desafio Especial points
+    for scan in desafio_scans:
+        total_points += scan.get("points_awarded", 30)
+        
     # Calculate level based on thresholds
     level = "Iniciante"
     if total_points >= 150:
@@ -129,7 +234,7 @@ async def process_scan(payload: ScanRequest, current_user: dict = Depends(get_cu
             "scanned_at": {"$gte": today_start, "$lte": today_end}
         })
         
-        points_awarded = 10 if daily_scans_count < 5 else 0
+        points_awarded = 5 if daily_scans_count < 5 else 0
         message = f"Connected with {target_user.get('name')}!"
         if points_awarded > 0:
             message += f" +{points_awarded} pts"
@@ -143,7 +248,7 @@ async def process_scan(payload: ScanRequest, current_user: dict = Depends(get_cu
             "type": "networking",
             "scanned_at": {"$gte": today_start, "$lte": today_end}
         })
-        target_points_awarded = 10 if target_daily_scans_count < 5 else 0
+        target_points_awarded = 5 if target_daily_scans_count < 5 else 0
         
         # Insert scan for user scanning
         await scans_collection.insert_one({
@@ -246,3 +351,56 @@ async def claim_bonus_code_logic(code: str, user_id_str: str) -> ScanResponse:
         current_points=total_pts,
         level=new_lvl
     )
+
+@router.post("/desafio", response_model=DesafioResponse)
+async def submit_desafio(payload: DesafioSubmitRequest, current_user: dict = Depends(get_current_user)):
+    user_id_str = current_user["id"]
+    
+    # Check if user already submitted the desafio
+    existing = await desafios_collection.find_one({"user_id": user_id_str})
+    if existing:
+        raise HTTPException(status_code=400, detail="Você já enviou sua resposta para o Desafio Especial!")
+        
+    answer = payload.answer.strip()
+    if not answer:
+        raise HTTPException(status_code=400, detail="A resposta do desafio não pode estar vazia.")
+        
+    new_desafio = {
+        "user_id": user_id_str,
+        "user_name": current_user["name"],
+        "user_email": current_user["email"],
+        "answer": answer,
+        "submitted_at": datetime.utcnow(),
+        "extra_points_awarded": False,
+        "extra_points_awarded_at": None,
+        "extra_points_awarded_by": None
+    }
+    
+    result = await desafios_collection.insert_one(new_desafio)
+    new_desafio["_id"] = result.inserted_id
+    
+    # Save a scan record for completing the final challenge
+    await scans_collection.insert_one({
+        "user_id": user_id_str,
+        "type": "desafio_final",
+        "target_id": "desafio_final",
+        "target_name": "Desafio Especial: Resposta Enviada",
+        "points_awarded": 30,
+        "scanned_at": datetime.utcnow()
+    })
+    
+    # Recalculate score and level
+    await recalculate_user_score_and_level(user_id_str)
+    
+    return serialize_doc(new_desafio)
+
+from typing import Optional
+
+@router.get("/desafio", response_model=Optional[DesafioResponse])
+async def get_my_desafio(current_user: dict = Depends(get_current_user)):
+    user_id_str = current_user["id"]
+    desafio = await desafios_collection.find_one({"user_id": user_id_str})
+    if not desafio:
+        return None
+    return serialize_doc(desafio)
+

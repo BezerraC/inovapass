@@ -17,6 +17,7 @@ activities_collection = db["activities"]
 scans_collection = db["scans"]
 bonus_codes_collection = db["bonus_codes"]
 milestones_collection = db["milestones"]
+desafios_collection = db["desafios"]
 
 async def check_db_connection():
     try:

@@ -80,107 +80,136 @@ async def seed_data():
         default_activities = [
             # --- DIA 10/08 ---
             {
-                "title": "Talk: Bioeconomia e Oportunidades na Amazônia",
-                "type": "talk",
-                "points": 5,
-                "room": "Sala 1 (Sala Multiuso)",
-                "schedule": "08h30–10h30",
-                "day": "10/08",
-                "presenter": "Prof. Diego Armando",
-                "vagas": 30
-            },
-            {
-                "title": "Oficina de Letramento Digital",
+                "title": "Como Transformar uma Ideia em Solução de Impacto",
                 "type": "oficina",
                 "points": 10,
-                "room": "Sala 2 (Auditório)",
-                "schedule": "08h30–10h30",
+                "room": "Sala Multiuso",
+                "schedule": "9h–11h",
                 "day": "10/08",
-                "presenter": "Unifap Digital",
-                "vagas": 15
-            },
-            {
-                "title": "Oficina de IA para Negócios",
-                "type": "oficina",
-                "points": 10,
-                "room": "Sala 1 (Sala Multiuso)",
-                "schedule": "10h30–12h",
-                "day": "10/08",
-                "presenter": "Luciano Bruno (ToT Lab IA)",
-                "vagas": 30
-            },
-            {
-                "title": "Workshop: Prestação de Contas",
-                "type": "workshop",
-                "points": 10,
-                "room": "Sala 2 (Auditório)",
-                "schedule": "10h30–12h",
-                "day": "10/08",
-                "presenter": "Gilberto Almeida (JudBR)",
-                "vagas": 30
-            },
-            {
-                "title": "Workshop: Elaboração de Projetos",
-                "type": "workshop",
-                "points": 10,
-                "room": "Sala 1 (Sala Multiuso)",
-                "schedule": "14h–18h",
-                "day": "10/08",
-                "presenter": "Hub Amazoom / Parcerias",
+                "presenter": "Erika Bezerra (IFAP)",
                 "vagas": 20
             },
             {
-                "title": "Oficina Maker: Impressão 3D",
+                "title": "Ideação na Prática: Métodos para Criar Negócios Inovadores",
                 "type": "oficina",
                 "points": 10,
-                "room": "Sala 2 (Auditório)",
-                "schedule": "14h–18h",
+                "room": "Sala Multiuso",
+                "schedule": "14h–17h",
                 "day": "10/08",
-                "presenter": "Equipe IFAP",
-                "vagas": 25
+                "presenter": "Uéric Ferreira (Sebrae)",
+                "vagas": 30
+            },
+            {
+                "title": "Prestação de Contas com o FomentoBR: Do Edital à prestação de contas, sem complicação",
+                "type": "workshop",
+                "points": 10,
+                "room": "Auditório",
+                "schedule": "9h–11h",
+                "day": "10/08",
+                "presenter": "Gilberto Almeida (JudBR)",
+                "vagas": None
+            },
+            {
+                "title": "Claude IA para Desenvolvedores: Automatize, Programe e Produza Mais com Inteligência Artificial",
+                "type": "talk",
+                "points": 10,
+                "room": "Auditório",
+                "schedule": "14h–17h",
+                "day": "10/08",
+                "presenter": "Adailton Lima (Medbolso)",
+                "vagas": None
             },
             # --- DIA 11/08 ---
             {
-                "title": "Talk: Educação Financeira",
+                "title": "Estratégias para Captar Recursos para seu Projeto",
                 "type": "talk",
-                "points": 5,
-                "room": "Sala 1 (Sala Multiuso)",
-                "schedule": "08h30–10h30",
+                "points": 10,
+                "room": "Sala Multiuso",
+                "schedule": "9h–10h",
                 "day": "11/08",
-                "presenter": "Edgar Torres (Norte Seguros)",
-                "vagas": 40
+                "presenter": "Gabrielly Cordeiro (Unifap Digital)",
+                "vagas": None
             },
             {
-                "title": "Mentoria NextBio Amazônia (Swissnex)",
+                "title": "IA na Prática: Ferramentas que Aumentam sua Produtividade",
+                "type": "oficina",
+                "points": 10,
+                "room": "Sala Multiuso",
+                "schedule": "10h–12h",
+                "day": "11/08",
+                "presenter": "Luciano Bruno (ToT Lab)",
+                "vagas": None
+            },
+            {
+                "title": "Mentoria NexBio Amazônia (exclusivo para participantes do programa NexBio da Swissnex)",
                 "type": "mentoria",
                 "points": 10,
-                "room": "Sala 1 (Sala Multiuso)",
-                "schedule": "14h–18h",
+                "room": "Sala Multiuso",
+                "schedule": "14h–16h",
                 "day": "11/08",
-                "presenter": "Erika Bezerra (IFAP)",
-                "vagas": 30
+                "presenter": "Erika Bezerra, Victor Hugo e Osvaldo Vasconcelos (IFAP)",
+                "vagas": None
+            },
+            {
+                "title": "Inteligência Financeira: O motor para transformar ideias em oportunidades",
+                "type": "talk",
+                "points": 10,
+                "room": "Sala Multiuso",
+                "schedule": "16h–17h",
+                "day": "11/08",
+                "presenter": "Edgar Torres (Norte Seguro)",
+                "vagas": None
+            },
+            {
+                "title": "Encontro com Startups: Captação de Recursos de PD&I (exclusivo para startups com CNPJ e TRL 3 ou superior)",
+                "type": "workshop",
+                "points": 10,
+                "room": "Sala 01",
+                "schedule": "15h–17h",
+                "day": "11/08",
+                "presenter": "Vladmir Quéops (Instituto Epoqui da Amazônia)",
+                "vagas": None
+            },
+            {
+                "title": "Como Criar uma Startup do Zero: Da Oportunidade ao Modelo de Negócio",
+                "type": "oficina",
+                "points": 10,
+                "room": "Auditório",
+                "schedule": "9h–10h30",
+                "day": "11/08",
+                "presenter": "Eric Wigman (Unifap Digital)",
+                "vagas": 15
+            },
+            {
+                "title": "Gestão de Projetos Ágeis: Planeje, Execute e Entregue Resultados",
+                "type": "oficina",
+                "points": 10,
+                "room": "Auditório",
+                "schedule": "14h–17h",
+                "day": "11/08",
+                "presenter": "Rilton Nóbrega (Unifap Digital)",
+                "vagas": 15
             },
             # --- DIA 12/08 ---
             {
-                "title": "Oficina de Elaboração de Pitch",
-                "type": "oficina",
-                "points": 30,
-                "room": "Sala 2 (Auditório)",
-                "schedule": "14h–18h",
+                "title": "Mentoria de Pitch: Apresente sua Ideia com Clareza e Confiança",
+                "type": "mentoria",
+                "points": 10,
+                "room": "Trilha: Pitch",
+                "schedule": "9h–11h",
                 "day": "12/08",
-                "presenter": "Banca / Mentores",
-                "vagas": 30
+                "presenter": "Emanuelle Tavares (A Amazona); Isaac Vale (Ekko Shappe); João da Silva (Sumano); Bruno Cavalcante (IFAP)",
+                "vagas": None
             },
-            # --- DIA 14/08 (PITCH DAY) ---
             {
-                "title": "Pitch Day & Encerramento (Demo Day)",
+                "title": "Pitch Day de Ideias (requisito: participação no mínimo em uma programação do Inova Expofeira, não possuir CNPJ)",
                 "type": "pitch",
-                "points": 5,
-                "room": "Auditório Hub de Inovação Amazoom",
-                "schedule": "09h–12h",
-                "day": "14/08",
+                "points": 10,
+                "room": "Trilha: Pitch",
+                "schedule": "14h–17h",
+                "day": "12/08",
                 "presenter": "Banca Avaliadora",
-                "vagas": 100
+                "vagas": None
             }
         ]
         await activities_collection.insert_many(default_activities)

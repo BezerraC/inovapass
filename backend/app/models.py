@@ -91,3 +91,18 @@ class UserAdminResponse(BaseModel):
     points: int
     level: str
     redeemed_milestones: List[int] = []  # list of points required for redeemed milestones, e.g. [50, 100]
+
+# Desafio Models
+class DesafioSubmitRequest(BaseModel):
+    answer: str
+
+class DesafioResponse(BaseModel):
+    id: str
+    user_id: str
+    user_name: str
+    user_email: str
+    answer: str
+    submitted_at: datetime
+    extra_points_awarded: bool
+    extra_points_awarded_at: Optional[datetime] = None
+
