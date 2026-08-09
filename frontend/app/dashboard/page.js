@@ -17,6 +17,12 @@ export default function Dashboard() {
   const [scans, setScans] = useState([]);
   const [scanningStatus, setScanningStatus] = useState({ active: false, success: null, msg: "" });
 
+  const [desafioAnswer, setDesafioAnswer] = useState("");
+  const [desafioSubmitted, setDesafioSubmitted] = useState(false);
+  const [desafioData, setDesafioData] = useState(null);
+  const [desafioLoading, setDesafioLoading] = useState(false);
+  const [desafioStatus, setDesafioStatus] = useState({ success: null, msg: "" });
+
   // 1. Fetch user data and recent scans
   const fetchUserData = async () => {
     try {
@@ -24,21 +30,21 @@ export default function Dashboard() {
       setUser(userData);
       setUserInfo(userData); // Update local storage
 
-      // Load all scans for history list
-      // Since scans endpoints aren't explicitly split, we can fetch all activities (which shows check-ins)
-      // or we can fetch from an admin/user scans endpoint if needed.
-      // But we can check which activities are checked-in or keep it simple.
-      // Wait, we can implement a simple endpoint to get user scans, or we can just fetch their profile scans!
-      // In scans.py, we created check-ins but did not write a separate user scans list endpoint.
-      // Let's check: we can fetch their activities list to show completed activities,
-      // and we can also create a quick endpoint on the backend for "my scans" if needed, 
-      // or we can just display the active levels and activities checked-in.
-      // Let's implement a simple recent log based on activities! Or wait, we can fetch activities
-      // and see which ones are checked_in, and display them.
-      // Let's check the activities.
       const activities = await apiRequest("/activities");
       const completed = activities.filter(a => a.checked_in);
       setScans(completed);
+
+      // Load challenge data
+      try {
+        const dData = await apiRequest("/scan/desafio");
+        if (dData) {
+          setDesafioData(dData);
+          setDesafioSubmitted(true);
+          setDesafioAnswer(dData.answer);
+        }
+      } catch (dErr) {
+        console.error("Failed to load challenge", dErr);
+      }
     } catch (err) {
       console.error("Error fetching user data", err);
     }
@@ -138,6 +144,29 @@ export default function Dashboard() {
     setTimeout(() => {
       setBonusStatus({ success: null, msg: "" });
     }, 5000);
+  };
+
+  // 5. Handle Desafio submission
+  const handleSubmitDesafio = async (e) => {
+    e.preventDefault();
+    if (!desafioAnswer.trim()) return;
+    
+    setDesafioLoading(true);
+    setDesafioStatus({ success: null, msg: "Enviando resposta..." });
+    try {
+      const result = await apiRequest("/scan/desafio", {
+        method: "POST",
+        body: JSON.stringify({ answer: desafioAnswer.trim() })
+      });
+      setDesafioData(result);
+      setDesafioSubmitted(true);
+      setDesafioStatus({ success: true, msg: "Desafio enviado com sucesso! +30 pontos adicionados." });
+      fetchUserData(); // Reload user points
+    } catch (err) {
+      setDesafioStatus({ success: false, msg: err.message || "Erro ao enviar desafio." });
+    } finally {
+      setDesafioLoading(false);
+    }
   };
 
   if (!user) {
@@ -271,9 +300,9 @@ export default function Dashboard() {
 
       {/* Personal QR Code for Networking */}
       <div className="glass-card" style={{ textAlign: "center", marginBottom: "20px" }}>
-        <h4 style={{ fontSize: "0.95rem", marginBottom: "6px" }} className="gradient-text">Networking QR Code</h4>
+        <h4 style={{ fontSize: "0.95rem", marginBottom: "6px" }} className="gradient-text">QR Code de Networking</h4>
         <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: "16px" }}>
-          Deixe outro participante escanear seu código para que ambos ganhem +10 pontos!
+          Deixe outro participante escanear seu código para que ambos ganhem +5 pontos!
         </p>
         
         <div style={{
@@ -318,6 +347,67 @@ export default function Dashboard() {
           }}>
             {bonusStatus.msg}
           </p>
+        )}
+      </div>
+
+      {/* Desafio Especial Card */}
+      <div className="glass-card" style={{ marginBottom: "20px" }}>
+        <h4 style={{ fontSize: "1rem", marginBottom: "8px" }} className="gradient-text">🚀 Desafio Especial</h4>
+        <p style={{ fontSize: "0.85rem", color: "#fff", fontWeight: 700, marginBottom: "8px" }}>
+          "Transforme sua ideia em oportunidade!"
+        </p>
+        <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", marginBottom: "16px", lineHeight: "1.4" }}>
+          Responda ao desafio rápido abaixo e ganhe <strong>+30 pontos</strong>! As respostas mais criativas poderão receber +30 pontos de bônus extra pela coordenação.
+        </p>
+        
+        <p style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--color-text-main)", marginBottom: "12px", textAlign: "left", lineHeight: "1.4" }}>
+          Qual ideia, conhecimento ou conexão você leva do Inova Expofeira para transformar em ação?
+        </p>
+        
+        {desafioSubmitted ? (
+          <div style={{ textAlign: "left", background: "rgba(255,255,255,0.02)", padding: "14px", borderRadius: "10px", border: "1px solid var(--border-light)" }}>
+            <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: "6px" }}>Sua resposta:</p>
+            <p style={{ fontSize: "0.85rem", fontStyle: "italic", color: "var(--color-text-main)", lineHeight: "1.4" }}>"{desafioAnswer}"</p>
+            <div style={{ marginTop: "12px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--color-primary)", background: "rgba(16,185,129,0.1)", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(16,185,129,0.2)" }}>
+                ✅ Desafio Concluído (+30 pts)
+              </span>
+              {desafioData?.extra_points_awarded ? (
+                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "#fbbf24", background: "rgba(245,158,11,0.1)", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(245,158,11,0.2)" }}>
+                  ⭐ Resposta Criativa (+30 pts Bônus!)
+                </span>
+              ) : (
+                <span style={{ fontSize: "0.7rem", color: "var(--color-text-muted)", background: "rgba(255,255,255,0.05)", padding: "4px 8px", borderRadius: "6px", border: "1px solid var(--border-light)" }}>
+                  ⏳ Aguardando avaliação de bônus criativo
+                </span>
+              )}
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmitDesafio}>
+            <textarea
+              className="form-input"
+              rows="4"
+              placeholder="Digite sua resposta aqui (mínimo 10 caracteres)..."
+              value={desafioAnswer}
+              onChange={(e) => setDesafioAnswer(e.target.value)}
+              style={{ width: "100%", background: "#1f2937", border: "1px solid var(--border-light)", resize: "none", padding: "12px", borderRadius: "10px", fontSize: "0.85rem", color: "#fff", marginBottom: "12px" }}
+              required
+            />
+            {desafioStatus.msg && (
+              <p style={{
+                fontSize: "0.8rem",
+                marginBottom: "12px",
+                color: desafioStatus.success === true ? "var(--color-success)" : desafioStatus.success === false ? "var(--color-danger)" : "#fbbf24",
+                textAlign: "center"
+              }}>
+                {desafioStatus.msg}
+              </p>
+            )}
+            <button type="submit" className="btn-primary" disabled={desafioLoading || desafioAnswer.trim().length < 10}>
+              {desafioLoading ? "Enviando..." : "Enviar Resposta do Desafio"}
+            </button>
+          </form>
         )}
       </div>
 

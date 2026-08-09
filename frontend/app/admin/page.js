@@ -12,6 +12,7 @@ export default function AdminDashboard() {
   const [currentUser, setCurrentUser] = useState(null);
   const [activities, setActivities] = useState([]);
   const [users, setUsers] = useState([]);
+  const [desafios, setDesafios] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Forms states
@@ -33,7 +34,7 @@ export default function AdminDashboard() {
   const [bonusStatus, setBonusStatus] = useState({ success: null, msg: "" });
 
   const [showScanner, setShowScanner] = useState(false);
-  const [activeTab, setActiveTab] = useState("qr"); // qr, credit, milestones, bonus
+  const [activeTab, setActiveTab] = useState("qr"); // qr, credit, milestones, bonus, desafios
   const [qrProjectorMode, setQrProjectorMode] = useState(false);
   const [countdownSeconds, setCountdownSeconds] = useState(0);
 
@@ -53,6 +54,13 @@ export default function AdminDashboard() {
 
       const usersData = await apiRequest("/admin/users");
       setUsers(usersData);
+
+      try {
+        const desafiosData = await apiRequest("/admin/desafios");
+        setDesafios(desafiosData);
+      } catch (desafiosErr) {
+        console.error("Failed to fetch desafios list", desafiosErr);
+      }
     } catch (err) {
       console.error("Failed to load admin dashboard data", err);
     } finally {
@@ -221,6 +229,20 @@ export default function AdminDashboard() {
     }
   };
 
+  // 6. Award creative points for Desafio Especial
+  const handleAwardCreativeBonus = async (desafioId) => {
+    if (!confirm("Confirmar concessão de +30 pontos de bônus por resposta criativa para este participante?")) return;
+    try {
+      await apiRequest(`/admin/desafios/${desafioId}/creative-bonus`, {
+        method: "POST"
+      });
+      alert("Pontos de criatividade concedidos com sucesso!");
+      fetchData(); // Reload challenges and users list
+    } catch (err) {
+      alert("Erro ao conceder bônus: " + err.message);
+    }
+  };
+
   if (loading) {
     return (
       <div className="app-container" style={{ justifyContent: "center", alignItems: "center" }}>
@@ -357,6 +379,9 @@ export default function AdminDashboard() {
         </div>
         <div className={`day-tab ${activeTab === "bonus" ? "active" : ""}`} onClick={() => setActiveTab("bonus")} style={{ padding: "8px 4px", fontSize: "0.75rem" }}>
           Cód Bônus
+        </div>
+        <div className={`day-tab ${activeTab === "desafios" ? "active" : ""}`} onClick={() => setActiveTab("desafios")} style={{ padding: "8px 4px", fontSize: "0.75rem" }}>
+          Desafios
         </div>
       </div>
 
@@ -655,6 +680,74 @@ export default function AdminDashboard() {
               🆕 Criar Código Bônus
             </button>
           </form>
+        </div>
+      )}
+
+      {/* TAB 5: Desafios Especiais List */}
+      {activeTab === "desafios" && (
+        <div className="glass-panel" style={{ padding: "16px", overflowX: "auto" }}>
+          <h3 className="gradient-text" style={{ fontSize: "1.1rem", marginBottom: "12px" }}>Respostas ao Desafio Especial</h3>
+          <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: "16px" }}>
+            Visualize as respostas dos participantes para o Desafio Especial e conceda os +30 pontos adicionais por criatividade.
+          </p>
+          
+          {desafios.length === 0 ? (
+            <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", textAlign: "center", padding: "20px" }}>
+              Nenhuma resposta enviada por participantes ainda.
+            </p>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              {desafios.map(desafio => (
+                <div key={desafio.id} style={{
+                  padding: "16px",
+                  borderRadius: "10px",
+                  background: "rgba(255,255,255,0.02)",
+                  border: "1px solid var(--border-light)",
+                  textAlign: "left"
+                }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px", flexWrap: "wrap", gap: "10px" }}>
+                    <div>
+                      <p style={{ fontSize: "0.9rem", fontWeight: 700 }}>{desafio.user_name}</p>
+                      <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>{desafio.user_email}</p>
+                    </div>
+                    <span style={{ fontSize: "0.7rem", color: "var(--color-text-muted)" }}>
+                      Enviado em: {new Date(desafio.submitted_at).toLocaleString()}
+                    </span>
+                  </div>
+                  
+                  <div style={{
+                    background: "rgba(0,0,0,0.15)",
+                    padding: "12px",
+                    borderRadius: "8px",
+                    border: "1px solid rgba(255,255,255,0.02)",
+                    fontSize: "0.85rem",
+                    lineHeight: "1.4",
+                    color: "var(--color-text-main)",
+                    marginBottom: "12px",
+                    whiteSpace: "pre-wrap"
+                  }}>
+                    "{desafio.answer}"
+                  </div>
+                  
+                  <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center" }}>
+                    {desafio.extra_points_awarded ? (
+                      <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#fbbf24", background: "rgba(245, 158, 11, 0.1)", border: "1px solid rgba(245, 158, 11, 0.2)", padding: "6px 12px", borderRadius: "6px" }}>
+                        ⭐ Bônus Criativo Concedido (+30 pts)
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => handleAwardCreativeBonus(desafio.id)}
+                        className="btn-primary"
+                        style={{ padding: "6px 14px", fontSize: "0.75rem", width: "auto", background: "rgba(245, 158, 11, 0.2)", color: "#fbbf24", border: "1px solid rgba(245, 158, 11, 0.4)", borderRadius: "6px", cursor: "pointer" }}
+                      >
+                        🌟 Conceder +30 pts (Criatividade)
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

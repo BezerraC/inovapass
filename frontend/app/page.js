@@ -114,21 +114,21 @@ export default function AuthPage() {
             />
           </div>
 
-          {!isLogin && (
+          {/* {!isLogin && (
             <div className="form-group">
               <label className="form-label">Tipo de Usuário (Para Testes)</label>
               <select
                 className="form-input"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                style={{ appearance: "none" }}
+                style={{ background: "#1f2937", border: "1px solid var(--border-light)" }}
               >
                 <option value="participant">Participante (Padrão)</option>
                 <option value="staff">Staff (Monitor)</option>
                 <option value="admin">Administrador (Coordenação)</option>
               </select>
             </div>
-          )}
+          )} */}
 
           {errorMsg && (
             <div style={{ 
@@ -186,7 +186,7 @@ export default function AuthPage() {
             Realização:
           </p>
           <p style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--color-text-main)", marginTop: "4px" }}>
-            Hub Amazoom • Casa Azul • Unifap Digital • IFAP
+            Setec • Unifap Digital • IFAP • Sebrae • Hub de Inovação Amazoom • Casa Azul Ventures
           </p>
         </div>
 

@@ -130,7 +130,7 @@ export default function Leaderboard() {
             Escaneie o QR Code no final das atividades para subir no ranking!
           </p>
           <p style={{ fontSize: "1rem", fontWeight: 600, color: "#fff", marginTop: "10px" }}>
-            Os 10 primeiros disputam as finais no Pitch Day valendo prêmios em dinheiro (R$ 5K, R$ 3K, R$ 2K)!
+            Os 3 primeiros colocados na Batalha de Pitch ganham troféu e prêmios em dinheiro (R$ 600, R$ 400, R$ 200)!
           </p>
         </div>
       </div>
@@ -159,7 +159,7 @@ export default function Leaderboard() {
       {/* Intro info */}
       <div className="glass-card" style={{ marginBottom: "20px", padding: "14px 18px", textAlign: "center" }}>
         <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
-          O ranking atualiza em tempo real. Os <strong>Top 10</strong> participantes no final do dia 12/08 serão selecionados para a final no <strong>Pitch Day</strong> (14/08)!
+          O ranking atualiza em tempo real. Os participantes com melhor classificação disputarão a final no <strong>Pitch Day de Ideias</strong> em 12/08!
         </p>
       </div>
 
