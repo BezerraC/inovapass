@@ -81,13 +81,13 @@ async def seed_data():
             # --- DIA 10/08 ---
             {
                 "title": "Como Transformar uma Ideia em Solução de Impacto",
-                "type": "oficina",
+                "type": "talk",
                 "points": 10,
                 "room": "Sala Multiuso",
                 "schedule": "9h–11h",
                 "day": "10/08",
                 "presenter": "Erika Bezerra (IFAP)",
-                "vagas": 20
+                "vagas": None
             },
             {
                 "title": "Ideação na Prática: Métodos para Criar Negócios Inovadores",
@@ -97,11 +97,11 @@ async def seed_data():
                 "schedule": "14h–17h",
                 "day": "10/08",
                 "presenter": "Uéric Ferreira (Sebrae)",
-                "vagas": 30
+                "vagas": None
             },
             {
                 "title": "Prestação de Contas com o FomentoBR: Do Edital à prestação de contas, sem complicação",
-                "type": "workshop",
+                "type": "oficina",
                 "points": 10,
                 "room": "Auditório",
                 "schedule": "9h–11h",
@@ -111,7 +111,7 @@ async def seed_data():
             },
             {
                 "title": "Claude IA para Desenvolvedores: Automatize, Programe e Produza Mais com Inteligência Artificial",
-                "type": "talk",
+                "type": "oficina",
                 "points": 10,
                 "room": "Auditório",
                 "schedule": "14h–17h",
@@ -122,7 +122,7 @@ async def seed_data():
             # --- DIA 11/08 ---
             {
                 "title": "Estratégias para Captar Recursos para seu Projeto",
-                "type": "talk",
+                "type": "oficina",
                 "points": 10,
                 "room": "Sala Multiuso",
                 "schedule": "9h–10h",
@@ -131,7 +131,7 @@ async def seed_data():
                 "vagas": None
             },
             {
-                "title": "IA na Prática: Ferramentas que Aumentam sua Produtividade",
+                "title": "Ferramentas que Aumentam sua Produtividade",
                 "type": "oficina",
                 "points": 10,
                 "room": "Sala Multiuso",
@@ -161,8 +161,8 @@ async def seed_data():
                 "vagas": None
             },
             {
-                "title": "Encontro com Startups: Captação de Recursos de PD&I (exclusivo para startups com CNPJ e TRL 3 ou superior)",
-                "type": "workshop",
+                "title": "Captação de Recursos de PD&I (exclusivo para startups com CNPJ e TRL 3 ou superior)",
+                "type": "encontro",
                 "points": 10,
                 "room": "Sala 01",
                 "schedule": "15h–17h",
@@ -178,7 +178,7 @@ async def seed_data():
                 "schedule": "9h–10h30",
                 "day": "11/08",
                 "presenter": "Eric Wigman (Unifap Digital)",
-                "vagas": 15
+                "vagas": None
             },
             {
                 "title": "Gestão de Projetos Ágeis: Planeje, Execute e Entregue Resultados",
@@ -188,13 +188,13 @@ async def seed_data():
                 "schedule": "14h–17h",
                 "day": "11/08",
                 "presenter": "Rilton Nóbrega (Unifap Digital)",
-                "vagas": 15
+                "vagas": None
             },
             # --- DIA 12/08 ---
             {
                 "title": "Mentoria de Pitch: Apresente sua Ideia com Clareza e Confiança",
                 "type": "mentoria",
-                "points": 10,
+                "points": 20,
                 "room": "Trilha: Pitch",
                 "schedule": "9h–11h",
                 "day": "12/08",

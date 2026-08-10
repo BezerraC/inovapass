@@ -38,7 +38,6 @@ async def recalculate_user_score_and_level(user_id: str) -> tuple:
             
     # 1. Activities calculations
     unique_activity_ids = set()
-    activities_by_day = {} # day_string -> list of activity docs
     
     # Fetch activity details to know their day and title
     activity_ids_to_fetch = []
@@ -69,30 +68,23 @@ async def recalculate_user_score_and_level(user_id: str) -> tuple:
         # Get activity info from DB to find the day and title
         act_info = db_activities.get(act_id)
         if act_info:
-            day = act_info.get("day", "")
-            if day:
-                if day not in activities_by_day:
-                    activities_by_day[day] = []
-                activities_by_day[day].append(act_info)
-            
             title = act_info.get("title", "")
-            # Check for "Mentoria de Pitch" bonus (+20 pts)
+            # Check for "Mentoria de Pitch" bonus
             if "mentoria de pitch" in title.lower():
                 has_mentoria_pitch_bonus = True
                 
-    # Apply daily activity count bonuses
-    # - Participar de 2 atividades no mesmo dia | +10 pts
-    # - Participar de 3 ou mais atividades | +20 pts (non-cumulative)
-    for day, day_acts in activities_by_day.items():
-        count = len(day_acts)
-        if count == 2:
-            total_points += 10
-        elif count >= 3:
-            total_points += 20
-            
-    # Apply Mentoria de Pitch bonus
-    if has_mentoria_pitch_bonus:
+    # Apply activity count bonuses (accumulated overall)
+    # - Participar de 2 atividades no total | +10 pts
+    # - Participar de 3 ou mais atividades no total | +20 pts (non-cumulative)
+    total_unique_acts = len(unique_activity_ids)
+    if total_unique_acts == 2:
+        total_points += 10
+    elif total_unique_acts >= 3:
         total_points += 20
+            
+    # Apply Mentoria de Pitch bonus (+10 pts on top of base 10 pts to reach 20 pts total)
+    if has_mentoria_pitch_bonus:
+        total_points += 10
         
     # 2. Networking points
     # Each networking connection awards 5 points. Max 5 connections per day can earn points.
