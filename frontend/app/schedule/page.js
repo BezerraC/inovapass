@@ -33,8 +33,7 @@ export default function Schedule() {
   const days = [
     { key: "10/08", label: "Seg, 10/08" },
     { key: "11/08", label: "Ter, 11/08" },
-    { key: "12/08", label: "Qua, 12/08" },
-    { key: "14/08", label: "Sex, 14/08" }
+    { key: "12/08", label: "Qua, 12/08" }
   ];
 
   const filteredActivities = activities.filter(act => act.day === selectedDay);
@@ -64,6 +63,11 @@ export default function Schedule() {
   return (
     <div className="app-container fade-in">
       
+      {/* Event Logo Header */}
+      <div style={{ textAlign: "center", margin: "16px 0 24px 0" }}>
+        <img src="/logo-inova-expofeira.png" alt="Inova Expofeira Logo" style={{ maxHeight: "60px", width: "auto", display: "inline-block" }} />
+      </div>
+
       {/* Header */}
       <header className="app-header" style={{ marginBottom: "20px" }}>
         <div>

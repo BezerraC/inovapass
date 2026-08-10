@@ -208,6 +208,11 @@ export default function Dashboard() {
   return (
     <div className="app-container fade-in">
       
+      {/* Event Logo Header */}
+      <div style={{ textAlign: "center", margin: "16px 0 24px 0" }}>
+        <img src="/logo-inova-expofeira.png" alt="Inova Expofeira Logo" style={{ maxHeight: "60px", width: "auto", display: "inline-block" }} />
+      </div>
+
       {/* Header Panel */}
       <header className="app-header">
         <div>
@@ -256,46 +261,28 @@ export default function Dashboard() {
         </button>
       </div>
 
-      {/* Milestones / Levels Tracker */}
-      <div className="glass-card" style={{ marginBottom: "20px" }}>
-        <h4 style={{ fontSize: "0.95rem", marginBottom: "14px" }} className="gradient-text">
-          Sua Jornada de Prêmios
-        </h4>
-        
-        <div className="milestones-tracker">
-          <div className="progress-bar-container">
-            <div className="progress-bar-fill" style={{ width: `${percent}%` }}></div>
-          </div>
-          
-          <div className="milestones-ticks">
-            <div className="milestone-tick" style={{ left: "0%" }}>
-              <div className="tick-dot reached"></div>
-              <span className="tick-label reached">0</span>
-            </div>
-            <div className="milestone-tick" style={{ left: "33.3%" }}>
-              <div className={`tick-dot ${points >= 50 ? "reached" : ""}`}></div>
-              <span className={`tick-label ${points >= 50 ? "reached" : ""}`}>50pt (Expl.)</span>
-            </div>
-            <div className="milestone-tick" style={{ left: "66.6%" }}>
-              <div className={`tick-dot ${points >= 100 ? "reached" : ""}`}></div>
-              <span className={`tick-label ${points >= 100 ? "reached" : ""}`}>100pt (Con.)</span>
-            </div>
-            <div className="milestone-tick" style={{ left: "100%" }}>
-              <div className={`tick-dot ${points >= 150 ? "reached" : ""}`}></div>
-              <span className={`tick-label ${points >= 150 ? "reached" : ""}`}>150pt (Maker)</span>
-            </div>
-          </div>
+      {/* Grande Prêmio Card */}
+      <div className="glass-panel" style={{ padding: "20px", textAlign: "center", marginBottom: "20px" }}>
+        <h4 style={{ fontSize: "1rem", marginBottom: "8px" }} className="gradient-text">🏆 Prêmio Principal do Evento</h4>
+        <p style={{ fontSize: "0.85rem", color: "var(--color-text-main)", lineHeight: "1.4", marginBottom: "12px" }}>
+          O participante com a <strong>maior pontuação</strong> ao final do Inova Expofeira ganhará o prêmio!
+        </p>
+        <div style={{ 
+          background: "rgba(245, 158, 11, 0.05)", 
+          border: "1px solid rgba(245, 158, 11, 0.2)", 
+          borderRadius: "8px", 
+          padding: "10px 14px", 
+          fontSize: "0.8rem", 
+          color: "var(--color-accent)",
+          fontWeight: 600,
+          marginBottom: "16px",
+          display: "inline-block"
+        }}>
+          💰 Prêmio em Dinheiro
         </div>
-
-        {points < 150 ? (
-          <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", marginTop: "12px", textAlign: "center" }}>
-            Faltam <strong>{nextLevelPoints - points} pontos</strong> para você atingir o nível <strong>{nextLevelName}</strong>!
-          </p>
-        ) : (
-          <p style={{ fontSize: "0.8rem", color: "var(--color-accent)", marginTop: "12px", textAlign: "center", fontWeight: 700 }}>
-            🚀 Nível Máximo atingido! Você está elegível para o Pitch Day!
-          </p>
-        )}
+        <button onClick={() => router.push("/leaderboard")} className="btn-secondary" style={{ width: "100%", padding: "10px" }}>
+          Ver Ranking
+        </button>
       </div>
 
       {/* Personal QR Code for Networking */}
@@ -323,7 +310,7 @@ export default function Dashboard() {
       </div>
 
       {/* Claim Code Form */}
-      <div className="glass-card" style={{ marginBottom: "20px" }}>
+      {/* <div className="glass-card" style={{ marginBottom: "20px" }}>
         <h4 style={{ fontSize: "0.95rem", marginBottom: "12px" }} className="gradient-text">Inserir Código Bônus</h4>
         <form onSubmit={handleClaimBonus} style={{ display: "flex", gap: "10px" }}>
           <input
@@ -348,7 +335,7 @@ export default function Dashboard() {
             {bonusStatus.msg}
           </p>
         )}
-      </div>
+      </div> */}
 
       {/* Desafio Especial Card */}
       <div className="glass-card" style={{ marginBottom: "20px" }}>

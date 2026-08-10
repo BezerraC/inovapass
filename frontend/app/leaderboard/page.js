@@ -140,6 +140,11 @@ export default function Leaderboard() {
   return (
     <div className="app-container fade-in">
       
+      {/* Event Logo Header */}
+      <div style={{ textAlign: "center", margin: "16px 0 24px 0" }}>
+        <img src="/logo-inova-expofeira.png" alt="Inova Expofeira Logo" style={{ maxHeight: "60px", width: "auto", display: "inline-block" }} />
+      </div>
+
       {/* Header */}
       <header className="app-header" style={{ marginBottom: "20px" }}>
         <div>

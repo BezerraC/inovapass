@@ -66,10 +66,8 @@ export default function AuthPage() {
       <div className="glass-panel fade-in" style={{ padding: "32px 24px", textAlign: "center" }}>
         
         {/* Glowing App Header Logo */}
-        <div style={{ marginBottom: "28px" }}>
-          <h1 className="gradient-text" style={{ fontSize: "2.2rem", fontWeight: 800, marginBottom: "4px" }}>
-            INOVA EXPOFEIRA
-          </h1>
+        <div style={{ marginBottom: "28px", display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <img src="/logo-inova-expofeira.png" alt="Inova Expofeira Logo" style={{ maxHeight: "80px", width: "auto", display: "block", marginBottom: "12px" }} />
           <p style={{ fontSize: "0.85rem", color: "var(--color-text-muted)", fontWeight: 600, letterSpacing: "0.05em" }}>
             PASSAPORTE DA INOVAÇÃO
           </p>

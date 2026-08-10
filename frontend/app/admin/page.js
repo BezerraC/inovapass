@@ -355,9 +355,18 @@ export default function AdminDashboard() {
     );
   }
 
+  const participants = users.filter(u => u.role === "participant");
+  const sortedParticipants = [...participants].sort((a, b) => (b.points || 0) - (a.points || 0));
+  const currentLeader = sortedParticipants[0];
+
   return (
     <div className="app-container fade-in" style={{ paddingBottom: "110px" }}>
       
+      {/* Event Logo Header */}
+      <div style={{ textAlign: "center", margin: "16px 0 24px 0" }}>
+        <img src="/logo-inova-expofeira.png" alt="Inova Expofeira Logo" style={{ maxHeight: "60px", width: "auto", display: "inline-block" }} />
+      </div>
+
       {/* Header */}
       <header className="app-header" style={{ marginBottom: "16px" }}>
         <div>
@@ -527,86 +536,88 @@ export default function AdminDashboard() {
 
       {/* TAB 3: Milestone Reward Claiming */}
       {activeTab === "milestones" && (
-        <div className="glass-panel" style={{ padding: "16px", overflowX: "auto" }}>
-          <h3 className="gradient-text" style={{ fontSize: "1.1rem", marginBottom: "12px" }}>Entrega de Prêmios Físicos</h3>
-          
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            {users.filter(u => u.role === "participant").map(user => {
-              const pts = user.points || 0;
-              const redeemed = user.redeemed_milestones || [];
-              
-              return (
-                <div key={user.id} style={{
-                  padding: "12px",
-                  borderRadius: "10px",
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid var(--border-light)"
+        <div className="glass-panel" style={{ padding: "20px" }}>
+          <h3 className="gradient-text" style={{ fontSize: "1.2rem", marginBottom: "8px" }}>🏆 Prêmio Principal em Dinheiro</h3>
+          <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", marginBottom: "20px", lineHeight: "1.4" }}>
+            O prêmio em dinheiro será concedido ao participante que terminar o evento com a maior pontuação acumulada.
+          </p>
+
+          {currentLeader ? (
+            <div style={{
+              background: "rgba(16, 185, 129, 0.05)",
+              border: "1px solid var(--color-primary)",
+              borderRadius: "12px",
+              padding: "20px",
+              textAlign: "center",
+              marginBottom: "24px"
+            }}>
+              <span style={{ fontSize: "1.5rem" }}>👑</span>
+              <h4 style={{ fontSize: "1.1rem", margin: "8px 0 4px 0", color: "#fff" }}>Líder Atual do Ranking</h4>
+              <p style={{ fontSize: "1.3rem", fontWeight: 850, color: "var(--color-accent)", margin: "8px 0" }}>
+                {currentLeader.name} ({currentLeader.points || 0} pts)
+              </p>
+              <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", marginBottom: "16px" }}>
+                E-mail: {currentLeader.email}
+              </p>
+
+              {currentLeader.redeemed_milestones?.includes(1) ? (
+                <div style={{
+                  background: "rgba(255,255,255,0.05)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  padding: "10px",
+                  borderRadius: "8px",
+                  color: "var(--color-text-muted)",
+                  fontSize: "0.85rem",
+                  fontWeight: 600
                 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                    <div style={{ textAlign: "left" }}>
-                      <p style={{ fontSize: "0.9rem", fontWeight: 700 }}>{user.name}</p>
-                      <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>{user.email}</p>
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                      <span style={{ fontSize: "0.95rem", fontWeight: 800, color: "var(--color-primary)" }}>{pts} pts</span>
-                    </div>
-                  </div>
+                  ✅ Prêmio em Dinheiro Entregue
+                </div>
+              ) : (
+                <button
+                  onClick={() => handleRedeemReward(currentLeader.email, 1)}
+                  className="btn-primary"
+                  style={{ width: "auto", padding: "10px 24px" }}
+                >
+                  💵 Marcar Prêmio como Entregue
+                </button>
+              )}
+            </div>
+          ) : (
+            <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem", textAlign: "center" }}>
+              Nenhum participante cadastrado ainda.
+            </p>
+          )}
 
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                    {/* Milestone 50 */}
-                    {pts >= 50 ? (
-                      redeemed.includes(50) ? (
-                        <span style={{ fontSize: "0.7rem", color: "var(--color-text-muted)", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", padding: "4px 8px", borderRadius: "6px" }}>
-                          ✅ Adesivo Entregue
-                        </span>
-                      ) : (
-                        <button onClick={() => handleRedeemReward(user.email, 50)} className="btn-secondary" style={{ fontSize: "0.7rem", padding: "4px 8px", borderRadius: "6px", borderColor: "var(--color-primary)", color: "var(--color-primary)" }}>
-                          🎁 Entregar Adesivo
-                        </button>
-                      )
-                    ) : (
-                      <span style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.15)", background: "rgba(0,0,0,0.15)", padding: "4px 8px", borderRadius: "6px" }}>
-                        🔒 Adesivo (50pt)
-                      </span>
-                    )}
-
-                    {/* Milestone 100 */}
-                    {pts >= 100 ? (
-                      redeemed.includes(100) ? (
-                        <span style={{ fontSize: "0.7rem", color: "var(--color-text-muted)", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", padding: "4px 8px", borderRadius: "6px" }}>
-                          ✅ Café Entregue
-                        </span>
-                      ) : (
-                        <button onClick={() => handleRedeemReward(user.email, 100)} className="btn-secondary" style={{ fontSize: "0.7rem", padding: "4px 8px", borderRadius: "6px", borderColor: "var(--color-secondary)", color: "var(--color-secondary)" }}>
-                          🎁 Entregar Café
-                        </button>
-                      )
-                    ) : (
-                      <span style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.15)", background: "rgba(0,0,0,0.15)", padding: "4px 8px", borderRadius: "6px" }}>
-                        🔒 Café (100pt)
-                      </span>
-                    )}
-
-                    {/* Milestone 150 */}
-                    {pts >= 150 ? (
-                      redeemed.includes(150) ? (
-                        <span style={{ fontSize: "0.7rem", color: "var(--color-text-muted)", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", padding: "4px 8px", borderRadius: "6px" }}>
-                          ✅ Camiseta Entregue
-                        </span>
-                      ) : (
-                        <button onClick={() => handleRedeemReward(user.email, 150)} className="btn-secondary" style={{ fontSize: "0.7rem", padding: "4px 8px", borderRadius: "6px", borderColor: "#a78bfa", color: "#a78bfa" }}>
-                          🎁 Entregar Brinde/Camiseta
-                        </button>
-                      )
-                    ) : (
-                      <span style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.15)", background: "rgba(0,0,0,0.15)", padding: "4px 8px", borderRadius: "6px" }}>
-                        🔒 Maker (150pt)
-                      </span>
-                    )}
+          <h4 style={{ fontSize: "0.95rem", marginBottom: "12px", borderTop: "1px solid var(--border-light)", paddingTop: "16px" }}>
+            Classificação Geral para Conferência:
+          </h4>
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px", maxHeight: "300px", overflowY: "auto", paddingRight: "4px" }}>
+            {sortedParticipants.map((user, index) => (
+              <div key={user.id} style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "10px 12px",
+                borderRadius: "8px",
+                background: index === 0 ? "rgba(16, 185, 129, 0.05)" : "rgba(255,255,255,0.02)",
+                border: `1px solid ${index === 0 ? "rgba(16, 185, 129, 0.2)" : "var(--border-light)"}`
+              }}>
+                <div style={{ textAlign: "left" }}>
+                  <span style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", marginRight: "8px", fontWeight: 700 }}>
+                    #{index + 1}
+                  </span>
+                  <span style={{ fontSize: "0.85rem", fontWeight: index === 0 ? 700 : 500 }}>
+                    {user.name}
+                  </span>
+                  <div style={{ fontSize: "0.7rem", color: "var(--color-text-muted)", marginLeft: "24px" }}>
+                    {user.email}
                   </div>
                 </div>
-              );
-            })}
+                <span style={{ fontSize: "0.9rem", fontWeight: 700, color: index === 0 ? "var(--color-accent)" : "#fff" }}>
+                  {user.points || 0} pts
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       )}
