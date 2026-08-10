@@ -9,6 +9,7 @@ export default function ScannerModal({ onClose, onScanSuccess }) {
   const html5QrcodeRef = useRef(null);
 
   useEffect(() => {
+    let isMounted = true;
     const html5QrCode = new Html5Qrcode("reader");
     html5QrcodeRef.current = html5QrCode;
 
@@ -29,22 +30,36 @@ export default function ScannerModal({ onClose, onScanSuccess }) {
             // Stop scanning and trigger success callback
             html5QrCode.stop()
               .then(() => {
-                onScanSuccess(decodedText);
+                if (isMounted) {
+                  onScanSuccess(decodedText);
+                }
               })
               .catch((err) => {
                 console.error("Error stopping scanner", err);
-                onScanSuccess(decodedText); // Proceed anyway
+                if (isMounted) {
+                  onScanSuccess(decodedText); // Proceed anyway
+                }
               });
           },
           () => {
             // Ignored scan errors
           }
         );
-        setIsInitializing(false);
+        
+        if (!isMounted) {
+          // If unmounted during startup, stop immediately
+          if (html5QrCode.isScanning) {
+            await html5QrCode.stop();
+          }
+        } else {
+          setIsInitializing(false);
+        }
       } catch (err) {
-        console.error("Camera start error", err);
-        setErrorMsg("Não foi possível acessar a câmera. Verifique as permissões de acesso.");
-        setIsInitializing(false);
+        if (isMounted) {
+          console.error("Camera start error", err);
+          setErrorMsg("Não foi possível acessar a câmera. Verifique as permissões de acesso.");
+          setIsInitializing(false);
+        }
       }
     };
 
@@ -54,12 +69,29 @@ export default function ScannerModal({ onClose, onScanSuccess }) {
     }, 300);
 
     return () => {
+      isMounted = false;
       clearTimeout(timer);
-      if (html5QrcodeRef.current && html5QrcodeRef.current.isScanning) {
-        html5QrcodeRef.current.stop().catch((err) => {
+      
+      // Stop scanning in library
+      if (html5QrCode && html5QrCode.isScanning) {
+        html5QrCode.stop().catch((err) => {
           console.error("Error stopping scanner on cleanup", err);
         });
       }
+
+      // Foolproof failsafe for mobile browsers (iOS/Safari) to turn off the camera immediately
+      const videoElements = document.querySelectorAll("video");
+      videoElements.forEach(video => {
+        if (video.srcObject) {
+          const stream = video.srcObject;
+          if (stream && typeof stream.getTracks === "function") {
+            stream.getTracks().forEach(track => {
+              track.stop();
+            });
+          }
+          video.srcObject = null;
+        }
+      });
     };
   }, [onScanSuccess]);
 

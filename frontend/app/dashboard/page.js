@@ -65,8 +65,9 @@ export default function Dashboard() {
 
   // 2. Generate networking QR code once user data is loaded
   useEffect(() => {
-    if (user && user.id) {
-      QRCode.toDataURL(`inova:user:${user.id}`, {
+    const userId = user?.id || user?._id;
+    if (userId) {
+      QRCode.toDataURL(`inova:user:${userId}`, {
         color: {
           dark: "#ffffff",
           light: "#0f172a" // Deep slate to match theme
