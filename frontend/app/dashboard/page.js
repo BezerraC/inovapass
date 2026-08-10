@@ -69,11 +69,11 @@ export default function Dashboard() {
     if (userId) {
       QRCode.toDataURL(`inova:user:${userId}`, {
         color: {
-          dark: "#ffffff",
-          light: "#0f172a" // Deep slate to match theme
+          dark: "#0f172a", // Módulos escuros
+          light: "#ffffff" // Fundo branco de alto contraste
         },
         width: 200,
-        margin: 1
+        margin: 2 // Margem de segurança para foco da câmera
       })
       .then(url => {
         setQrCodeUrl(url);
