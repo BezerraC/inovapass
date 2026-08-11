@@ -138,7 +138,8 @@ export default function Leaderboard() {
   }
 
   return (
-    <div className="app-container fade-in">
+    <>
+      <div className="app-container fade-in">
       
       {/* Event Logo Header */}
       <div style={{ textAlign: "center", margin: "16px 0 24px 0" }}>
@@ -210,12 +211,12 @@ export default function Leaderboard() {
               </div>
             );
           })}
-        </div>
-      )}
+            </div>
+          )}
+      </div>
 
       {/* Bottom Nav */}
       <Navbar />
-
-    </div>
+    </>
   );
 }

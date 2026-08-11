@@ -61,7 +61,8 @@ export default function Schedule() {
   };
 
   return (
-    <div className="app-container fade-in">
+    <>
+      <div className="app-container fade-in">
       
       {/* Event Logo Header */}
       <div style={{ textAlign: "center", margin: "16px 0 24px 0" }}>
@@ -184,10 +185,10 @@ export default function Schedule() {
           No final de cada atividade, o palestrante exibirá um QR Code no telão. Escaneie-o usando o botão "Escanear" no Dashboard para acumular os pontos correspondentes.
         </p>
       </div>
+      </div>
 
       {/* Bottom Nav */}
       <Navbar />
-
-    </div>
+    </>
   );
 }
