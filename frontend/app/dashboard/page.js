@@ -55,9 +55,9 @@ export default function Dashboard() {
       router.push("/");
       return;
     }
-    
+
     fetchUserData();
-    
+
     // Auto-refresh every 30 seconds for dynamic points sync
     const interval = setInterval(fetchUserData, 30000);
     return () => clearInterval(interval);
@@ -75,12 +75,12 @@ export default function Dashboard() {
         width: 200,
         margin: 2 // Margem de segurança para foco da câmera
       })
-      .then(url => {
-        setQrCodeUrl(url);
-      })
-      .catch(err => {
-        console.error("Failed to generate QR Code", err);
-      });
+        .then(url => {
+          setQrCodeUrl(url);
+        })
+        .catch(err => {
+          console.error("Failed to generate QR Code", err);
+        });
     }
   }, [user]);
 
@@ -151,7 +151,7 @@ export default function Dashboard() {
   const handleSubmitDesafio = async (e) => {
     e.preventDefault();
     if (!desafioAnswer.trim()) return;
-    
+
     setDesafioLoading(true);
     setDesafioStatus({ success: null, msg: "Enviando resposta..." });
     try {
@@ -207,111 +207,112 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="app-container fade-in">
-      
-      {/* Event Logo Header */}
-      <div style={{ textAlign: "center", margin: "16px 0 24px 0" }}>
-        <img src="/logo-inova-expofeira.png" alt="Inova Expofeira Logo" style={{ maxHeight: "60px", width: "auto", display: "inline-block" }} />
-      </div>
+    <>
+      <div className="app-container fade-in">
 
-      {/* Header Panel */}
-      <header className="app-header">
-        <div>
-          <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", fontWeight: 600 }}>OLÁ, BEM-VINDO!</p>
-          <h2 style={{ fontSize: "1.3rem" }}>{user.name.split(" ")[0]}</h2>
+        {/* Event Logo Header */}
+        <div style={{ textAlign: "center", margin: "16px 0 24px 0" }}>
+          <img src="/logo-inova-expofeira.png" alt="Inova Expofeira Logo" style={{ maxHeight: "60px", width: "auto", display: "inline-block" }} />
         </div>
-        <span className={`badge-level ${getLevelBadgeClass(user.level)}`}>
-          🛡️ {user.level || "Iniciante"}
-        </span>
-      </header>
 
-      {/* Main Score & Action Card */}
-      <div className="glass-panel" style={{ padding: "24px 20px", textAlign: "center", marginBottom: "20px" }}>
-        <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", fontWeight: 600, letterSpacing: "0.05em" }}>
-          PONTUAÇÃO ATUAL
-        </p>
-        
-        <div className="score-circle-container">
-          <div className="score-circle">
-            <span className="score-value">{points}</span>
-            <span className="score-label">Pontos</span>
+        {/* Header Panel */}
+        <header className="app-header">
+          <div>
+            <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", fontWeight: 600 }}>OLÁ, BEM-VINDO!</p>
+            <h2 style={{ fontSize: "1.3rem" }}>{user.name.split(" ")[0]}</h2>
           </div>
-        </div>
+          <span className={`badge-level ${getLevelBadgeClass(user.level)}`}>
+            🛡️ {user.level || "Iniciante"}
+          </span>
+        </header>
 
-        {/* Scan Status banner */}
-        {scanningStatus.active && (
-          <div style={{
-            background: scanningStatus.success ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
-            border: `1px solid ${scanningStatus.success ? "var(--color-success)" : "var(--color-danger)"}`,
-            borderRadius: "10px",
-            padding: "12px",
-            fontSize: "0.85rem",
-            marginBottom: "16px",
-            color: "#fff",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px"
-          }}>
-            {scanningStatus.success ? "🎉" : "⚠️"} {scanningStatus.msg}
+        {/* Main Score & Action Card */}
+        <div className="glass-panel" style={{ padding: "24px 20px", textAlign: "center", marginBottom: "20px" }}>
+          <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", fontWeight: 600, letterSpacing: "0.05em" }}>
+            PONTUAÇÃO ATUAL
+          </p>
+
+          <div className="score-circle-container">
+            <div className="score-circle">
+              <span className="score-value">{points}</span>
+              <span className="score-label">Pontos</span>
+            </div>
           </div>
-        )}
 
-        <button onClick={() => setShowScanner(true)} className="btn-primary">
-          📷 Escanear QR Code
-        </button>
-      </div>
-
-      {/* Grande Prêmio Card */}
-      <div className="glass-panel" style={{ padding: "20px", textAlign: "center", marginBottom: "20px" }}>
-        <h4 style={{ fontSize: "1rem", marginBottom: "8px" }} className="gradient-text">🏆 Prêmio Principal do Evento</h4>
-        <p style={{ fontSize: "0.85rem", color: "var(--color-text-main)", lineHeight: "1.4", marginBottom: "12px" }}>
-          O participante com a <strong>maior pontuação</strong> ao final do Inova Expofeira ganhará o prêmio!
-        </p>
-        <div style={{ 
-          background: "rgba(245, 158, 11, 0.05)", 
-          border: "1px solid rgba(245, 158, 11, 0.2)", 
-          borderRadius: "8px", 
-          padding: "10px 14px", 
-          fontSize: "0.8rem", 
-          color: "var(--color-accent)",
-          fontWeight: 600,
-          marginBottom: "16px",
-          display: "inline-block"
-        }}>
-          💰 Prêmio em Dinheiro
-        </div>
-        <button onClick={() => router.push("/leaderboard")} className="btn-secondary" style={{ width: "100%", padding: "10px" }}>
-          Ver Ranking
-        </button>
-      </div>
-
-      {/* Personal QR Code for Networking */}
-      <div className="glass-card" style={{ textAlign: "center", marginBottom: "20px" }}>
-        <h4 style={{ fontSize: "0.95rem", marginBottom: "6px" }} className="gradient-text">QR Code de Networking</h4>
-        <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: "16px" }}>
-          Deixe outro participante escanear seu código para que ambos ganhem +5 pontos!
-        </p>
-        
-        <div style={{
-          background: "#0f172a",
-          padding: "16px",
-          borderRadius: "16px",
-          display: "inline-block",
-          border: "1px solid var(--border-light)"
-        }}>
-          {qrCodeUrl ? (
-            <img src={qrCodeUrl} alt="Networking QR Code" style={{ display: "block", borderRadius: "8px", width: "160px", height: "160px" }} />
-          ) : (
-            <div style={{ width: "160px", height: "160px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <span style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>Gerando código...</span>
+          {/* Scan Status banner */}
+          {scanningStatus.active && (
+            <div style={{
+              background: scanningStatus.success ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)",
+              border: `1px solid ${scanningStatus.success ? "var(--color-success)" : "var(--color-danger)"}`,
+              borderRadius: "10px",
+              padding: "12px",
+              fontSize: "0.85rem",
+              marginBottom: "16px",
+              color: "#fff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px"
+            }}>
+              {scanningStatus.success ? "🎉" : "⚠️"} {scanningStatus.msg}
             </div>
           )}
-        </div>
-      </div>
 
-      {/* Claim Code Form */}
-      {/* <div className="glass-card" style={{ marginBottom: "20px" }}>
+          <button onClick={() => setShowScanner(true)} className="btn-primary">
+            📷 Escanear QR Code
+          </button>
+        </div>
+
+        {/* Grande Prêmio Card */}
+        <div className="glass-panel" style={{ padding: "20px", textAlign: "center", marginBottom: "20px" }}>
+          <h4 style={{ fontSize: "1rem", marginBottom: "8px" }} className="gradient-text">🏆 Prêmio Principal do Evento</h4>
+          <p style={{ fontSize: "0.85rem", color: "var(--color-text-main)", lineHeight: "1.4", marginBottom: "12px" }}>
+            O participante com a <strong>maior pontuação</strong> ao final do Inova Expofeira ganhará o prêmio!
+          </p>
+          <div style={{
+            background: "rgba(245, 158, 11, 0.05)",
+            border: "1px solid rgba(245, 158, 11, 0.2)",
+            borderRadius: "8px",
+            padding: "10px 14px",
+            fontSize: "0.8rem",
+            color: "var(--color-accent)",
+            fontWeight: 600,
+            marginBottom: "16px",
+            display: "inline-block"
+          }}>
+            💰 Prêmio em Dinheiro
+          </div>
+          <button onClick={() => router.push("/leaderboard")} className="btn-secondary" style={{ width: "100%", padding: "10px" }}>
+            Ver Ranking
+          </button>
+        </div>
+
+        {/* Personal QR Code for Networking */}
+        <div className="glass-card" style={{ textAlign: "center", marginBottom: "20px" }}>
+          <h4 style={{ fontSize: "0.95rem", marginBottom: "6px" }} className="gradient-text">QR Code de Networking</h4>
+          <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: "16px" }}>
+            Deixe outro participante escanear seu código para que ambos ganhem +5 pontos!
+          </p>
+
+          <div style={{
+            background: "#0f172a",
+            padding: "16px",
+            borderRadius: "16px",
+            display: "inline-block",
+            border: "1px solid var(--border-light)"
+          }}>
+            {qrCodeUrl ? (
+              <img src={qrCodeUrl} alt="Networking QR Code" style={{ display: "block", borderRadius: "8px", width: "160px", height: "160px" }} />
+            ) : (
+              <div style={{ width: "160px", height: "160px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <span style={{ fontSize: "0.85rem", color: "var(--color-text-muted)" }}>Gerando código...</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Claim Code Form */}
+        {/* <div className="glass-card" style={{ marginBottom: "20px" }}>
         <h4 style={{ fontSize: "0.95rem", marginBottom: "12px" }} className="gradient-text">Inserir Código Bônus</h4>
         <form onSubmit={handleClaimBonus} style={{ display: "flex", gap: "10px" }}>
           <input
@@ -338,97 +339,98 @@ export default function Dashboard() {
         )}
       </div> */}
 
-      {/* Desafio Especial Card */}
-      <div className="glass-card" style={{ marginBottom: "20px" }}>
-        <h4 style={{ fontSize: "1rem", marginBottom: "8px" }} className="gradient-text">🚀 Desafio Especial</h4>
-        <p style={{ fontSize: "0.85rem", color: "#fff", fontWeight: 700, marginBottom: "8px" }}>
-          "Transforme sua ideia em oportunidade!"
-        </p>
-        <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", marginBottom: "16px", lineHeight: "1.4" }}>
-          Responda ao desafio rápido abaixo e ganhe <strong>+30 pontos</strong>! As respostas mais criativas poderão receber +30 pontos de bônus extra pela coordenação.
-        </p>
-        
-        <p style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--color-text-main)", marginBottom: "12px", textAlign: "left", lineHeight: "1.4" }}>
-          Qual ideia, conhecimento ou conexão você leva do Inova Expofeira para transformar em ação?
-        </p>
-        
-        {desafioSubmitted ? (
-          <div style={{ textAlign: "left", background: "rgba(255,255,255,0.02)", padding: "14px", borderRadius: "10px", border: "1px solid var(--border-light)" }}>
-            <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: "6px" }}>Sua resposta:</p>
-            <p style={{ fontSize: "0.85rem", fontStyle: "italic", color: "var(--color-text-main)", lineHeight: "1.4" }}>"{desafioAnswer}"</p>
-            <div style={{ marginTop: "12px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
-              <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--color-primary)", background: "rgba(16,185,129,0.1)", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(16,185,129,0.2)" }}>
-                ✅ Desafio Concluído (+30 pts)
-              </span>
-              {desafioData?.extra_points_awarded ? (
-                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "#fbbf24", background: "rgba(245,158,11,0.1)", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(245,158,11,0.2)" }}>
-                  ⭐ Resposta Criativa (+30 pts Bônus!)
-                </span>
-              ) : (
-                <span style={{ fontSize: "0.7rem", color: "var(--color-text-muted)", background: "rgba(255,255,255,0.05)", padding: "4px 8px", borderRadius: "6px", border: "1px solid var(--border-light)" }}>
-                  ⏳ Aguardando avaliação de bônus criativo
-                </span>
-              )}
-            </div>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmitDesafio}>
-            <textarea
-              className="form-input"
-              rows="4"
-              placeholder="Digite sua resposta aqui (mínimo 10 caracteres)..."
-              value={desafioAnswer}
-              onChange={(e) => setDesafioAnswer(e.target.value)}
-              style={{ width: "100%", background: "#1f2937", border: "1px solid var(--border-light)", resize: "none", padding: "12px", borderRadius: "10px", fontSize: "0.85rem", color: "#fff", marginBottom: "12px" }}
-              required
-            />
-            {desafioStatus.msg && (
-              <p style={{
-                fontSize: "0.8rem",
-                marginBottom: "12px",
-                color: desafioStatus.success === true ? "var(--color-success)" : desafioStatus.success === false ? "var(--color-danger)" : "#fbbf24",
-                textAlign: "center"
-              }}>
-                {desafioStatus.msg}
-              </p>
-            )}
-            <button type="submit" className="btn-primary" disabled={desafioLoading || desafioAnswer.trim().length < 10}>
-              {desafioLoading ? "Enviando..." : "Enviar Resposta do Desafio"}
-            </button>
-          </form>
-        )}
-      </div>
-
-      {/* Completed Activities List */}
-      <div className="glass-card" style={{ marginBottom: "20px" }}>
-        <h4 style={{ fontSize: "0.95rem", marginBottom: "12px" }} className="gradient-text">Atividades Completadas ({scans.length})</h4>
-        {scans.length === 0 ? (
-          <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", textAlign: "center", padding: "10px" }}>
-            Você ainda não realizou check-in em nenhuma atividade. Vá em "Programação" para ver a matriz de eventos!
+        {/* Desafio Especial Card */}
+        <div className="glass-card" style={{ marginBottom: "20px" }}>
+          <h4 style={{ fontSize: "1rem", marginBottom: "8px" }} className="gradient-text">🚀 Desafio Especial</h4>
+          <p style={{ fontSize: "0.85rem", color: "#fff", fontWeight: 700, marginBottom: "8px" }}>
+            "Transforme sua ideia em oportunidade!"
           </p>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-            {scans.map((scan) => (
-              <div key={scan.id} style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "10px 14px",
-                borderRadius: "8px",
-                background: "rgba(255,255,255,0.02)",
-                border: "1px solid var(--border-light)"
-              }}>
-                <div style={{ textAlign: "left" }}>
-                  <p style={{ fontSize: "0.85rem", fontWeight: 600 }}>{scan.title}</p>
-                  <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>{scan.day} • {scan.schedule}</p>
-                </div>
-                <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--color-primary)" }}>
-                  +{scan.points} pts
+          <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", marginBottom: "16px", lineHeight: "1.4" }}>
+            Responda ao desafio rápido abaixo e ganhe <strong>+30 pontos</strong>! As respostas mais criativas poderão receber +30 pontos de bônus extra pela coordenação.
+          </p>
+
+          <p style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--color-text-main)", marginBottom: "12px", textAlign: "left", lineHeight: "1.4" }}>
+            Qual ideia, conhecimento ou conexão você leva do Inova Expofeira para transformar em ação?
+          </p>
+
+          {desafioSubmitted ? (
+            <div style={{ textAlign: "left", background: "rgba(255,255,255,0.02)", padding: "14px", borderRadius: "10px", border: "1px solid var(--border-light)" }}>
+              <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)", marginBottom: "6px" }}>Sua resposta:</p>
+              <p style={{ fontSize: "0.85rem", fontStyle: "italic", color: "var(--color-text-main)", lineHeight: "1.4" }}>"{desafioAnswer}"</p>
+              <div style={{ marginTop: "12px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--color-primary)", background: "rgba(16,185,129,0.1)", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(16,185,129,0.2)" }}>
+                  ✅ Desafio Concluído (+30 pts)
                 </span>
+                {desafioData?.extra_points_awarded ? (
+                  <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "#fbbf24", background: "rgba(245,158,11,0.1)", padding: "4px 8px", borderRadius: "6px", border: "1px solid rgba(245,158,11,0.2)" }}>
+                    ⭐ Resposta Criativa (+30 pts Bônus!)
+                  </span>
+                ) : (
+                  <span style={{ fontSize: "0.7rem", color: "var(--color-text-muted)", background: "rgba(255,255,255,0.05)", padding: "4px 8px", borderRadius: "6px", border: "1px solid var(--border-light)" }}>
+                    ⏳ Aguardando avaliação de bônus criativo
+                  </span>
+                )}
               </div>
-            ))}
-          </div>
-        )}
+            </div>
+          ) : (
+            <form onSubmit={handleSubmitDesafio}>
+              <textarea
+                className="form-input"
+                rows="4"
+                placeholder="Digite sua resposta aqui (mínimo 10 caracteres)..."
+                value={desafioAnswer}
+                onChange={(e) => setDesafioAnswer(e.target.value)}
+                style={{ width: "100%", background: "#1f2937", border: "1px solid var(--border-light)", resize: "none", padding: "12px", borderRadius: "10px", fontSize: "0.85rem", color: "#fff", marginBottom: "12px" }}
+                required
+              />
+              {desafioStatus.msg && (
+                <p style={{
+                  fontSize: "0.8rem",
+                  marginBottom: "12px",
+                  color: desafioStatus.success === true ? "var(--color-success)" : desafioStatus.success === false ? "var(--color-danger)" : "#fbbf24",
+                  textAlign: "center"
+                }}>
+                  {desafioStatus.msg}
+                </p>
+              )}
+              <button type="submit" className="btn-primary" disabled={desafioLoading || desafioAnswer.trim().length < 10}>
+                {desafioLoading ? "Enviando..." : "Enviar Resposta do Desafio"}
+              </button>
+            </form>
+          )}
+        </div>
+
+        {/* Completed Activities List */}
+        <div className="glass-card" style={{ marginBottom: "20px" }}>
+          <h4 style={{ fontSize: "0.95rem", marginBottom: "12px" }} className="gradient-text">Atividades Completadas ({scans.length})</h4>
+          {scans.length === 0 ? (
+            <p style={{ fontSize: "0.8rem", color: "var(--color-text-muted)", textAlign: "center", padding: "10px" }}>
+              Você ainda não realizou check-in em nenhuma atividade. Vá em "Programação" para ver a matriz de eventos!
+            </p>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              {scans.map((scan) => (
+                <div key={scan.id} style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "10px 14px",
+                  borderRadius: "8px",
+                  background: "rgba(255,255,255,0.02)",
+                  border: "1px solid var(--border-light)"
+                }}>
+                  <div style={{ textAlign: "left" }}>
+                    <p style={{ fontSize: "0.85rem", fontWeight: 600 }}>{scan.title}</p>
+                    <p style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>{scan.day} • {scan.schedule}</p>
+                  </div>
+                  <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--color-primary)" }}>
+                    +{scan.points} pts
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Scanner overlay */}
@@ -441,7 +443,6 @@ export default function Dashboard() {
 
       {/* Bottom Nav */}
       <Navbar />
-
-    </div>
+    </>
   );
 }

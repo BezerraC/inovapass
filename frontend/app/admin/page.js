@@ -360,7 +360,8 @@ export default function AdminDashboard() {
   const currentLeader = sortedParticipants[0];
 
   return (
-    <div className="app-container fade-in" style={{ paddingBottom: "110px" }}>
+    <>
+      <div className="app-container fade-in" style={{ paddingBottom: "110px" }}>
       
       {/* Event Logo Header */}
       <div style={{ textAlign: "center", margin: "16px 0 24px 0" }}>
@@ -761,6 +762,7 @@ export default function AdminDashboard() {
           )}
         </div>
       )}
+      </div>
 
       {/* User scan model to autofill manual credit email */}
       {showScanner && (
@@ -772,7 +774,6 @@ export default function AdminDashboard() {
 
       {/* Bottom Nav */}
       <Navbar />
-
-    </div>
+    </>
   );
 }
